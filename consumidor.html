@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Consumidor - AgroBlock</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/web3@4.13.0/dist/web3.min.js"></script>
+  <script src="script.js"></script>
+</head>
+<body class="min-vh-100 bg-gradient-to-br-blue-50-indigo-50">
+  <header class="bg-white bg-opacity-80 backdrop-blur-md border-bottom border-blue-100 sticky-top">
+    <div class="max-w-7xl mx-auto px-4 py-4 d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <a href="index.html" class="d-flex align-items-center text-gray-600 hover:text-blue-600 transition-colors"><i class="fa-solid fa-arrow-left fs-6 me-2"></i> Volver</a>
+        <div class="bg-gradient-to-r-blue-600-indigo-600 rounded-lg w-10 h-10 d-flex align-items-center justify-content-center">
+          <i class="fa-solid fa-leaf text-white fs-5"></i>
+        </div>
+        <h1 class="fs-3 fw-bold text-transparent-bg-clip-text-gradient bg-gradient-to-r-blue-600-indigo-600">Panel Consumidor</h1>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <button id="connect-btn" class="bg-gradient-to-r from-red-500 to-orange-500 text-white px-4 py-2 rounded-lg d-flex align-items-center gap-2" onclick="handleConnect()">
+          <i class="fa-solid fa-wallet fs-6"></i> Conectar MetaMask
+        </button>
+        <span id="wallet-status" class="bg-green-100 text-green-800 px-4 py-2 rounded-lg d-none"></span>
+        <div class="position-relative">
+          <button id="cart-btn" class="p-2 text-gray-600 hover:text-blue-600 position-relative">
+            <i class="fa-solid fa-shopping-cart fs-4"></i>
+            <span id="cart-count" class="position-absolute top-0 end-0 bg-red-500 text-white rounded-circle fs-6 px-2 d-none">0</span>
+          </button>
+          <div id="cart-modal" class="position-absolute end-0 top-100 bg-white rounded-lg shadow-xl border border-gray-200 p-4 z-50 d-none w-80">
+            <h3 class="fw-bold text-gray-900 mb-3">Carrito de Compras</h3>
+            <div id="cart-items" class="space-y-2 max-h-40 overflow-y-auto"></div>
+            <div class="mt-3 pt-3 border-top border-gray-200">
+              <div class="d-flex justify-content-between mb-3">
+                <span class="fw-bold">Total: Bs. <span id="cart-total">0</span></span>
+                <span class="text-sm text-gray-600">≈ <span id="cart-eth">0</span> ETH</span>
+              </div>
+              <button onclick="processPayment()" class="w-100 py-2 bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-lg hover:from-red-600 hover:to-orange-600 d-flex align-items-center justify-content-center gap-2 disabled:opacity-50">
+                <i class="fa-solid fa-wallet fs-6"></i> Pagar en Sepolia
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="bg-blue-600 rounded-circle w-8 h-8 d-flex align-items-center justify-content-center text-white fw-bold fs-6">MC</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 py-5">
+    <h2 class="fs-2 fw-bold text-gray-900 mb-2">¡Hola, María!</h2>
+    <p class="text-gray-600">Descubre productos frescos con trazabilidad blockchain en Sepolia</p>
+    <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm mt-5">
+      <div class="d-flex flex-column flex-md-row gap-3">
+        <div class="flex-1 position-relative">
+          <i class="fa-solid fa-search position-absolute start-0 top-50 translate-middle-y text-gray-400 fs-5 ms-3"></i>
+          <input type="text" placeholder="Buscar productos..." class="w-100 ps-5 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-600">
+        </div>
+        <div class="d-flex gap-2">
+          <button class="d-flex align-items-center px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50"><i class="fa-solid fa-filter me-2 fs-5"></i> Filtros</button>
+          <button class="d-flex align-items-center px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50"><i class="fa-solid fa-map-pin me-2 fs-5"></i> Ubicación</button>
+        </div>
+      </div>
+    </div>
+    <div class="row g-4 mt-5">
+      <div class="col-lg-3 space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+          <h3 class="fs-5 fw-bold text-gray-900 mb-4">Categorías</h3>
+          <div class="space-y-2">
+            <button class="w-100 text-start p-3 rounded-lg bg-blue-100 text-blue-800 border border-blue-200">Verduras (45)</button>
+            <!-- Añade otras categorías -->
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <h3 class="fs-3 fw-bold text-gray-900 mb-4">Productos Destacados</h3>
+        <div id="products-list" class="row g-4"></div>
+        <h3 class="fs-3 fw-bold text-gray-900 mt-5 mb-4">Productores Destacados</h3>
+        <div class="row g-4">
+          <!-- Cards de productores -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Tomates Cherry Orgánicos", producer: "Juan Pérez", location: "Valle Alto, Cochabamba", price: 25, rating: 4.8, image: "🍅", certified: true, inStock: true },
+      { id: 2, name: "Lechuga Hidropónica", producer: "María Quispe", location: "El Alto, La Paz", price: 18, rating: 4.9, image: "🥬", certified: true, inStock: true },
+      // Añade más
+    ];
+    let cart = [];
+
+    async function handleConnect() {
+      const acc = await connectWallet();
+      if (acc) {
+        document.getElementById('connect-btn').classList.add('d-none');
+        document.getElementById('wallet-status').innerText = `${acc.slice(0,6)}...${acc.slice(-4)}`;
+        document.getElementById('wallet-status').classList.remove('d-none');
+      }
+    }
+
+    function addToCart(product) {
+      const existing = cart.find(item => item.id === product.id);
+      if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      renderCart();
+    }
+
+    function renderCart() {
+      const items = document.getElementById('cart-items');
+      items.innerHTML = '';
+      cart.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'd-flex justify-content-between py-2 border-bottom border-gray-100';
+        div.innerHTML = `
+          <div>
+            <p class="fw-medium text-sm">${item.name}</p>
+            <p class="text-xs text-gray-600">Cantidad: ${item.quantity}</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-sm fw-bold">Bs. ${item.price}</span>
+            <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 text-xs">✕</button>
+          </div>
+        `;
+        items.appendChild(div);
+      });
+      const total = cart.reduce((acc, item) => acc + (item.price * (item.quantity || 1)), 0);
+      document.getElementById('cart-total').innerText = total.toFixed(2);
+      document.getElementById('cart-eth').innerText = (total * 0.0001).toFixed(6); // Simulada conversión Bs. a ETH
+      document.getElementById('cart-count').innerText = cart.length;
+      document.getElementById('cart-count').classList.toggle('d-none', cart.length === 0);
+    }
+
+    async function processPayment() {
+      if (!account) return alert('Conecta wallet');
+      if (cart.length === 0) return alert('Carrito vacío');
+      try {
+        for (const item of cart) {
+          const valueWei = web3.utils.toWei((item.price * item.quantity * 0.0001).toString(), 'ether'); // Conversión simulada
+          await buyProduct(item.id, item.quantity, valueWei);
+        }
+        alert('Compra exitosa!');
+        cart = [];
+        renderCart();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function renderProducts() {
+      const list = document.getElementById('products-list');
+      list.innerHTML = '';
+      products.forEach(p => {
+        const col = document.createElement('div');
+        col.className = 'col-md-4';
+        col.innerHTML = `
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover-shadow-lg transition-all">
+            <div class="position-relative">
+              <div class="product-image">${p.image}</div>
+              ${p.certified ? '<div class="position-absolute top-3 start-3 bg-green-600 text-white px-2 py-1 rounded-lg d-flex align-items-center"><i class="fa-solid fa-shield-halved me-1 fs-6"></i><span class="text-xs fw-medium">Certificado</span></div>' : ''}
+              <button class="position-absolute top-3 end-3 bg-white rounded-circle w-8 h-8 d-flex align-items-center justify-content-center shadow-md hover:bg-red-50"><i class="fa-solid fa-heart text-gray-400 hover:text-red-500 fs-6"></i></button>
+            </div>
+            <div class="p-4">
+              <h4 class="fw-bold text-gray-900 mb-2">${p.name}</h4>
+              <p class="text-sm text-gray-600 mb-2">por ${p.producer}</p>
+              <div class="d-flex align-items-center text-sm text-gray-500 mb-2"><i class="fa-solid fa-map-pin me-1 fs-6"></i> ${p.location}</div>
+              <div class="d-flex justify-content-between mb-3">
+                <div>
+                  <span class="fs-5 fw-bold text-gray-900">Bs. ${p.price}/kg</span>
+                  <div class="text-xs text-red-600 fw-medium">≈ ${(p.price * 0.0001).toFixed(6)} ETH</div>
+                </div>
+                <div class="d-flex align-items-center"><i class="fa-solid fa-star text-yellow-400 fs-6"></i> <span class="text-sm text-gray-600 ms-1">${p.rating}</span></div>
+              </div>
+              <div class="d-flex gap-2">
+                <button onclick="addToCart(${JSON.stringify(p)})" class="flex-1 py-2 px-3 rounded-lg text-sm fw-medium ${p.inStock ? 'bg-gradient-to-r from-red-500 to-orange-500 text-white hover:from-red-600 hover:to-orange-600' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}" disabled="${!p.inStock}">${p.inStock ? 'Agregar al carrito' : 'Agotado'}</button>
+                <button class="p-2 border border-gray-200 rounded-lg hover:bg-gray-50"><i class="fa-solid fa-eye text-gray-600 fs-6"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+        list.appendChild(col);
+      });
+    }
+
+    document.getElementById('cart-btn').onclick = () => document.getElementById('cart-modal').classList.toggle('d-none');
+    renderProducts();
+  </script>
+</body>
+</html>
