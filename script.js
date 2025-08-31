@@ -1,5 +1,5 @@
 const Web3 = window.Web3;
-const CONTRACT_ADDRESS = '0xYourDeployedAddress'; // Reemplaza con dirección real de Sepolia
+const CONTRACT_ADDRESS = '0x4a3200F0396Ef24F89e749584871c06F18d5f68A'; // Reemplaza con dirección real de Sepolia
 const CONTRACT_ABI = [
   {
     "inputs": [
